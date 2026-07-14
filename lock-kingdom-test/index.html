@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>洛克人设生成器 · 性格趣味测试</title>
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #f5ffe8;
+      --card: rgba(255, 252, 240, 0.92);
+      --panel: rgba(240, 255, 248, 0.85);
+      --primary: #6b8cff;
+      --primary-dark: #4a6fd9;
+      --accent: #ffb347;
+      --text: #2d3748;
+      --text-light: #718096;
+      --border: rgba(132, 206, 83, 0.25);
+      --shadow: 0 8px 32px rgba(132, 206, 83, 0.12);
+      --radius: 20px;
+      --theme-gradient: linear-gradient(160deg, #fff9e6 0%, #f0ffe8 48%, #e8f5ff 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .page { display: none; min-height: 100vh; padding: 20px; position: relative; overflow: hidden; }
+    .page.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .theme-bg { background: var(--theme-gradient); }
+
+    /* ===== 首页 ===== */
+    #home-page { background: var(--theme-gradient); }
+    .deco { position: absolute; font-size: 28px; opacity: 0.6; animation: float 3s ease-in-out infinite; pointer-events: none; }
+    .deco:nth-child(1) { top: 12%; left: 8%; animation-delay: 0s; }
+    .deco:nth-child(2) { top: 20%; right: 10%; animation-delay: 0.8s; font-size: 22px; }
+    .deco:nth-child(3) { bottom: 25%; left: 15%; animation-delay: 1.5s; font-size: 24px; }
+    .deco:nth-child(4) { bottom: 18%; right: 8%; animation-delay: 0.4s; }
+    .deco:nth-child(5) { top: 45%; left: 5%; animation-delay: 2s; font-size: 20px; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(8deg); }
+    }
+    .home-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 40px 32px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      z-index: 1;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(6px);
+    }
+    .home-icon { font-size: 64px; margin-bottom: 12px; }
+    .home-title {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6b8cff, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+    .home-sub { color: var(--text-light); font-size: 15px; line-height: 1.7; margin-bottom: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 14px 36px; border: none; border-radius: 50px;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #a78bfa);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(107, 140, 255, 0.4);
+    }
+    .btn-secondary {
+      background: #fff; color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .btn-ghost {
+      background: rgba(255, 252, 240, 0.9); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .footer-note {
+      position: fixed; bottom: 12px; left: 0; right: 0;
+      text-align: center; font-size: 11px; color: var(--text-light);
+      padding: 0 16px; z-index: 10;
+    }
+
+    /* ===== 答题页 ===== */
+    #quiz-page {
+      justify-content: flex-start; padding-top: 40px;
+      background: var(--theme-gradient);
+    }
+    #quiz-page .quiz-container { position: relative; z-index: 1; }
+    .quiz-container { max-width: 520px; width: 100%; }
+    .progress-wrap { margin-bottom: 24px; }
+    .progress-text { font-size: 13px; color: var(--text-light); margin-bottom: 8px; }
+    .progress-bar {
+      height: 8px; background: rgba(255, 255, 255, 0.5); border-radius: 4px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--primary), #a78bfa);
+      border-radius: 4px; transition: width 0.4s ease;
+    }
+    .question-card {
+      background: var(--card); border-radius: var(--radius);
+      padding: 28px 24px; box-shadow: var(--shadow); margin-bottom: 20px;
+      border: 1px solid var(--border); backdrop-filter: blur(6px);
+    }
+    .q-text { font-size: 17px; font-weight: 600; line-height: 1.6; margin-bottom: 20px; }
+    .option-btn {
+      display: block; width: 100%; text-align: left;
+      padding: 14px 18px; margin-bottom: 10px;
+      background: var(--panel); border: 2px solid transparent;
+      border-radius: 14px; font-size: 15px; line-height: 1.5;
+      cursor: pointer; transition: all 0.2s; color: var(--text);
+    }
+    .option-btn:hover { border-color: #84CE53; background: rgba(240, 255, 248, 0.95); }
+    .option-btn.selected {
+      border-color: #84CE53; background: rgba(232, 255, 240, 0.95);
+      font-weight: 600; color: #3d6b2f;
+    }
+    .quiz-nav { display: flex; gap: 12px; justify-content: space-between; }
+    .quiz-nav .btn { flex: 1; padding: 12px; font-size: 15px; }
+
+    /* ===== 加载动画 ===== */
+    #loading-page { background: var(--theme-gradient); }
+    .loading-box { text-align: center; }
+    .loading-spinner {
+      width: 56px; height: 56px; border: 4px solid #e2e8f0;
+      border-top-color: var(--primary); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 16px; color: var(--text-light); }
+
+    /* ===== 结果弹窗 ===== */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: var(--theme-gradient);
+      z-index: 100; overflow-y: auto;
+      padding: 16px; align-items: flex-start; justify-content: center;
+    }
+    .overlay.show { display: flex; }
+    .overlay .deco, .page .deco { z-index: 0; }
+    .result-card {
+      background: var(--card); border-radius: var(--radius);
+      max-width: 520px; width: 100%; margin: 20px auto 60px;
+      overflow: hidden; position: relative; z-index: 1;
+      box-shadow: 0 20px 60px rgba(132, 206, 83, 0.18);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .result-header {
+      padding: 24px 24px 18px; text-align: left;
+      position: relative; overflow: hidden;
+      background: rgba(240, 255, 248, 0.75);
+      border-bottom: 1px solid var(--border);
+    }
+    .birth-title {
+      font-family: "ZCOOL KuaiLe", "Yuanti SC", "YouYuan", "PingFang SC", sans-serif;
+      font-size: 22px; font-weight: 400; color: var(--primary-dark);
+      margin-bottom: 14px; letter-spacing: 1px;
+    }
+    .result-tags { display: flex; gap: 8px; justify-content: flex-start; flex-wrap: wrap; position: relative; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 600;
+      background: var(--panel); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .tag .tag-key { color: var(--text-light); font-weight: 500; }
+    .tag .tag-key::after { content: '：'; }
+    .tag .tag-val { color: var(--primary-dark); }
+    .result-body { padding: 0 24px 24px; }
+    .section-title {
+      font-size: 13px; font-weight: 700; color: var(--text-light);
+      margin-bottom: 12px; letter-spacing: 1px;
+    }
+    .radar-wrap {
+      background: var(--panel); border-radius: 14px; padding: 12px 8px 8px;
+      margin-bottom: 20px; display: flex; flex-direction: column; align-items: center;
+      border: 1px solid var(--border);
+    }
+    .radar-wrap svg { max-width: 100%; height: auto; }
+    .radar-legend {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px;
+      width: 100%; margin-top: 8px; padding: 0 4px;
+    }
+    .radar-legend-item {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; padding: 4px 8px; border-radius: 8px; background: rgba(255, 252, 240, 0.9);
+    }
+    .radar-legend-item .lbl { display: flex; align-items: center; gap: 4px; }
+    .arrow-up { color: #38a169; font-size: 13px; font-weight: 700; }
+    .arrow-down { color: #e53e3e; font-size: 13px; font-weight: 700; }
+    .radar-val { font-weight: 700; color: var(--primary-dark); font-size: 12px; }
+    .desc-box {
+      background: var(--panel); border-radius: 14px; padding: 16px;
+      font-size: 14px; line-height: 1.8; margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .color-box {
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 252, 240, 0.6);
+    }
+    .color-box h4 { font-size: 14px; margin-bottom: 12px; text-align: center; }
+    .xuan-cai-preview {
+      position: relative; width: 100%; height: 160px;
+      border-radius: 18px; overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      background: #ccc;
+    }
+    .xuan-cai-preview svg { display: block; width: 100%; height: 100%; vertical-align: top; }
+    .persona-block { margin-bottom: 14px; }
+    .persona-block:last-child { margin-bottom: 0; }
+    .persona-label {
+      font-size: 13px; font-weight: 700; color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+    .result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .result-actions .btn { flex: 1; min-width: 100px; padding: 11px 8px; font-size: 13px; }
+
+    /* 稀有炫彩种类卡片点缀 */
+    .style-S1 .result-header::after { content: '✦ ☽ ✦'; position: absolute; top: 12px; right: 16px; font-size: 14px; opacity: 0.5; }
+    .style-S2 .result-header::after { content: '♠ ♠ ♠'; position: absolute; top: 12px; right: 16px; font-size: 14px; opacity: 0.45; }
+
+    /* 隐藏题弹窗 */
+    .hidden-modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15,23,42,0.6); z-index: 200;
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .hidden-modal.show { display: flex; }
+    .hidden-card {
+      background: #fff; border-radius: var(--radius);
+      padding: 28px 24px; max-width: 440px; width: 100%;
+      box-shadow: var(--shadow);
+    }
+    .hidden-card h3 { font-size: 17px; margin-bottom: 16px; line-height: 1.5; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-80px);
+      background: #2d3748; color: #fff; padding: 10px 24px;
+      border-radius: 50px; font-size: 14px; z-index: 300;
+      transition: transform 0.3s ease; pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { background: #e53e3e; }
+    .toast.success { background: #38a169; }
+
+    @media (max-width: 480px) {
+      .home-card { padding: 32px 20px; }
+      .home-title { font-size: 24px; }
+      .birth-title { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 首页 -->
+  <div id="home-page" class="page active">
+    <span class="deco">⭐</span>
+    <span class="deco">🌙</span>
+    <span class="deco">✨</span>
+    <span class="deco">⭐</span>
+    <span class="deco">🌟</span>
+    <div class="home-card">
+      <div class="home-icon">🐾</div>
+      <h1 class="home-title">洛克人设生成器</h1>
+      <p class="home-sub">快来看看你是什么样的小洛克！<br>纯娱乐测试噢～</p>
+      <button class="btn btn-primary" id="btn-start">开始测试</button>
+    </div>
+  </div>
+
+  <!-- 答题页 -->
+  <div id="quiz-page" class="page">
+    <span class="deco">⭐</span>
+    <span class="deco">🌙</span>
+    <span class="deco">✨</span>
+    <span class="deco">⭐</span>
+    <span class="deco">🌟</span>
+    <div class="quiz-container">
+      <div class="progress-wrap">
+        <div class="progress-text" id="progress-text">第 1 / 18 题</div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:5%"></div></div>
+      </div>
+      <div class="question-card">
+        <div class="q-text" id="q-text"></div>
+        <div id="options-wrap"></div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" id="btn-prev">上一题</button>
+        <button class="btn btn-primary" id="btn-next">下一题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 加载页 -->
+  <div id="loading-page" class="page">
+    <span class="deco">⭐</span>
+    <span class="deco">🌙</span>
+    <span class="deco">✨</span>
+    <div class="loading-box" style="position:relative;z-index:1">
+      <div class="loading-spinner"></div>
+      <p class="loading-text" id="loading-text">正在分析你的洛克人格…</p>
+    </div>
+  </div>
+
+  <!-- 结果弹窗 -->
+  <div class="overlay" id="result-overlay">
+    <span class="deco">⭐</span>
+    <span class="deco">🌙</span>
+    <span class="deco">✨</span>
+    <span class="deco">⭐</span>
+    <span class="deco">🌟</span>
+    <div class="result-card" id="result-card">
+      <div class="result-header" id="result-header">
+        <h2 class="birth-title">你的洛克身份诞生！</h2>
+        <div class="result-tags" id="result-tags"></div>
+      </div>
+      <div class="result-body">
+        <div class="section-title">六维属性面板</div>
+        <div class="radar-wrap" id="radar-wrap">
+          <svg id="radar-svg" viewBox="0 0 320 280" width="100%"></svg>
+          <div class="radar-legend" id="radar-legend"></div>
+        </div>
+        <div class="section-title">你的洛克人设</div>
+        <div class="desc-box" id="persona-desc"></div>
+        <div class="color-box" id="color-box">
+          <h4>🎨 你的专属洛克炫彩配色</h4>
+          <div class="xuan-cai-preview" id="xuan-cai-preview"></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn btn-secondary" id="btn-copy">复制结果</button>
+          <button class="btn btn-primary" id="btn-save-img">保存图片</button>
+          <button class="btn btn-ghost" id="btn-reset">重新测试</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐藏题 -->
+  <div class="hidden-modal" id="hidden-modal">
+    <div class="hidden-card">
+      <h3 id="hidden-q-text"></h3>
+      <div id="hidden-options"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <p class="footer-note">⚠️ 本测试仅为趣味娱乐，非专业心理测评，与洛克王国官方无关</p>
+
+<script>
+// ===== LeanCloud 配置 =====
+// 请在这里填入你的 App ID 和 App Key
+const LC_APP_ID = 'YOUR_APP_ID';
+const LC_APP_KEY = 'YOUR_APP_KEY';
+// 请在这里填入 LeanCloud REST API 地址（示例：https://xxx.api.lcnx1.com/1.1/classes/TestResult）
+const LC_API_URL = 'YOUR_LEANCLOUD_API_URL';
+
+// ===== 洛克炫彩配色 =====
+const BASE_COLORS = [
+  { name: '红色', hex: '#DD536C', cats: ['物攻'] },
+  { name: '金色', hex: '#F8C527', cats: ['速度'] },
+  { name: '酸橙色', hex: '#84CE53', cats: ['物防'] },
+  { name: '青绿', hex: '#49D4D8', cats: ['生命', '平衡'] },
+  { name: '蓝色', hex: '#3A30CB', cats: ['魔攻'] },
+  { name: '淡紫色', hex: '#B364EA', cats: ['魔防'] },
+];
+const DIM_SUB_COLORS = {
+  Si: ['#BBC5FA', '#D9B8E9'],
+  Ti: ['#A9E3E5', '#44D5DA'],
+  Fi: ['#FBC7CC'],
+  Fe: ['#EAD095', '#DD5469'],
+  Se: ['#A8DFAB'],
+  Ne: ['#85D051'],
+  Te: ['#3C2EC9'],
+  Ni: ['#B464ED'],
+};
+const ALL_SUB_COLORS = Object.values(DIM_SUB_COLORS).flat().map(hex => ({ hex }));
+
+const RARE_COLOR_PALETTE = {
+  黑白: { base: '#3A30CB', sub: '#BBC5FA' },
+  S1: { base: '#B364EA', sub: '#D9B8E9' },
+  S2: { base: '#DD536C', sub: '#FBC7CC' },
+  污染: { base: '#3A30CB', sub: '#BBC5FA' },
+};
+
+const COLOR_TYPE_LABEL = {
+  炫彩: '炫彩',
+  黑白: '黑白炫彩',
+  S1: 'S1炫彩',
+  S2: 'S2炫彩',
+  污染: '污染',
+};
+
+const ATTR_BASE = 120;
+
+const DIMS = ['Ni', 'Ne', 'Si', 'Se', 'Ti', 'Te', 'Fi', 'Fe'];
+const ATTR_KEYS = ['HP', '物攻', '魔攻', '物防', '魔防', '速度'];
+const ATTR_LABELS = { HP: '生命', 物攻: '物攻', 魔攻: '魔攻', 物防: '物防', 魔防: '魔防', 速度: '速度' };
+
+// ===== 18道测试题（权重顺序：[Ni, Ne, Si, Se, Ti, Te, Fi, Fe]）=====
+const QUESTIONS = [
+  {
+    scene: '',
+    text: '作为一名可爱的小洛克，你更愿意长期生活在哪片区域？',
+    options: [
+      { label: 'A', text: '靠海的地方（例如向日葵海湾）', weights: [2, 0, 2, 1, 0, 0, 0, 0] },
+      { label: 'B', text: '喜欢瀑布！瀑布好漂亮', weights: [5, 1, 0, 2, 1, 0, 1, 0] },
+      { label: 'C', text: '喜欢高低错落有致的山地', weights: [4, 2, -1, 3, 0, 0, 0, -1] },
+      { label: 'D', text: '喜欢恶水沼泽（绝对不是因为我很阴湿）', weights: [1, -1, 0, 1, -1, 0, 3, 1] },
+    ]
+  },
+  {
+    scene: '',
+    text: '外出探险途中，你最不愿在哪个时段遭遇黑巫师？',
+    options: [
+      { label: 'A', text: '绝对是剧情啊！你们出现就没什么好事，而且你们丢咕噜球的动作很丑啊！', weights: [0, -1, 2, -1, 1, -1, 0, 1] },
+      { label: 'B', text: '别在剧情里出现影响我 Skip 就行，在路边就是一条 懒得理。', weights: [1, 0, -1, 2, 3, 0, 1, -2] },
+      { label: 'C', text: '遇上黑巫师正好！击败能够掉落道具，黑巫师尽管放马过来！', weights: [-1, 1, -1, 5, -1, 2, 0, 0] },
+      { label: 'D', text: '嗯？讨厌吗？什么时候可以加入黑巫师？', weights: [-1, 2, 0, 1, -2, -1, 3, 2] },
+    ]
+  },
+  {
+    scene: '',
+    text: '背包塞满各类精灵，你打算如何分类收纳？',
+    options: [
+      { label: 'A', text: '默认分组方式，按获得时间排序存放', weights: [0, -1, 5, -1, 0, -1, 0, 0] },
+      { label: 'B', text: '按照功能体系划分：异色、魔攻……构建清晰作战分组', weights: [2, 0, -1, 0, 1, 4, -1, -1] },
+      { label: 'C', text: '频繁调整分组，时常想到新分类方式就重新打乱编排', weights: [-1, 4, -2, 1, 0, -1, 0, 0] },
+      { label: 'D', text: '把拥有特殊回忆、剧情羁绊的宠物单独放在专属盒子，其他适当整理一下没那么在意', weights: [-1, 0, 2, 0, -1, -1, 4, 1] },
+    ]
+  },
+  {
+    scene: '',
+    text: '创建角色选择洛克性别时不小心手滑选错，你会如何应对？',
+    options: [
+      { label: 'A', text: '愤怒！这件事必须发帖来表达我的不满！顺便看看有没有同样踩坑产生共鸣的玩家', weights: [0, 0, 1, 0, 0, 3, -1, 3] },
+      { label: 'B', text: '苦笑，那还能怎么办呢，笑着跟朋友自嘲自己选错了', weights: [1, 0, 0, 0, 0, 1, 2, 2] },
+      { label: 'C', text: '我会坚持在洛克客服和问卷以及评论区反馈的，我会睁着眼睛等到性别能更改的那一天', weights: [-1, 1, 1, 0, 1, 5, 0, 0] },
+      { label: 'D', text: '意外的发现这个性别的服饰也没有那么差，可玩性还挺高的，完成质疑→理解→接纳的过程', weights: [-1, -1, 0, 0, -1, -1, 4, 1] },
+    ]
+  },
+  {
+    scene: '',
+    text: '在世界各处探险时，你一般会在什么情形下留下留言？',
+    options: [
+      { label: 'A', text: '耗费许久找到隐藏点位 / 华丽宝箱，写下提示，帮助其他洛克', weights: [1, -1, 3, 0, 0, 1, 0, 5] },
+      { label: 'B', text: '登上世界最高点或边界线的时候！打卡留念', weights: [2, 0, -1, 4, 0, 0, 0, 1] },
+      { label: 'C', text: '平时很少查看留言，基本不会主动留下任何留言', weights: [0, 1, -1, 1, 2, 0, 2, -3] },
+      { label: 'D', text: '露天对战苦战终于通关，写下攻略心得，留给有缘人参考', weights: [2, 0, 1, 0, 1, 3, 0, 4] },
+    ]
+  },
+  {
+    scene: '',
+    text: '解锁全新小屋空间，获得大量家具可供摆放，你会？',
+    options: [
+      { label: 'A', text: '不太喜欢家园玩法，平时基本不怎么打理小屋', weights: [0, -1, 2, 1, 0, -2, 0, 0] },
+      { label: 'B', text: '自己构思整体主题风格，规划动线、光影', weights: [3, 0, 2, -1, 1, 3, -1, -1] },
+      { label: 'C', text: '随性摆放家具，想到新创意随时改动，持续更新布局', weights: [-1, 5, -1, 2, -1, 0, 0, 0] },
+      { label: 'D', text: '参考网上喜欢的风格布置，适合拍照出图，分享给其他小洛克欣赏', weights: [-1, 2, 1, 2, 0, 0, 0, 3] },
+    ]
+  },
+  {
+    scene: '',
+    text: '假如你是派驻种植园的守护精灵，你会以哪种方式开展工作？',
+    options: [
+      { label: 'A', text: '一到浇水时间就立刻干，外人休想从我眼皮底下偷走一颗菜。', weights: [0, -1, 4, 0, 1, 2, 0, 0] },
+      { label: 'B', text: '给洛克提供浇水施肥之外的帮助，例如提示本周出没的精灵需要什么作物？', weights: [2, 1, 0, 0, 3, 3, 0, 1] },
+      { label: 'C', text: '把我禁锢在这里劳作？想要浇水，门都没有！', weights: [1, 2, -2, 0, 5, -2, 2, 0] },
+      { label: 'D', text: '洛克来的时候，象征性意思意思就好。', weights: [0, 0, -1, 0, 2, -2, 1, 2] },
+    ]
+  },
+  {
+    scene: '',
+    text: '野外偶遇野生炫彩精灵，你最期盼它是什么色彩？',
+    options: [
+      { label: 'A', text: '和精灵原生主色调搭配协调、风格统一的颜色！', weights: [0, -1, 4, 1, 1, 0, 2, 0] },
+      { label: 'B', text: '那绝对是黑白啊喂！', weights: [2, 0, 2, 0, 2, 0, 4, -1] },
+      { label: 'C', text: '丑得猎奇也那很棒了，再不行还能变成温暖的分光水晶', weights: [-1, 4, -2, 2, 0, 0, 3, 0] },
+      { label: 'D', text: '有就行啊，来都来了，都是朋友', weights: [-1, 0, 0, 1, -1, 0, 5, 1] },
+    ]
+  },
+  {
+    scene: '',
+    text: '在洛克广场有陌生玩家主动开启对话向你搭话，你会？',
+    options: [
+      { label: 'A', text: '简单礼貌回复几句，继续自己的计划', weights: [0, 0, 2, 0, 0, 0, 1, 2] },
+      { label: 'B', text: '直接忽略消息，不进行任何回应', weights: [1, 0, -1, 0, 2, 0, 5, -3] },
+      { label: 'C', text: '管你这那的，拿着这颗蛋，六块！', weights: [-1, 2, -1, 3, 0, 2, -1, 0] },
+      { label: 'D', text: '积极热情回应，询问对方之后要不要结伴一同游玩探索', weights: [-1, 1, 0, 0, -1, 0, 2, 4] },
+    ]
+  },
+  {
+    scene: '',
+    text: '精灵图鉴距离解锁全部条目还差不少，你的态度是？',
+    options: [
+      { label: 'A', text: '顺着图鉴条目顺序逐个补齐，循序渐进', weights: [0, -1, 3, -1, 4, 0, 0, 0] },
+      { label: 'B', text: '恨不得第一天就全部集齐', weights: [2, 0, -1, 0, 5, 3, -2, -1] },
+      { label: 'C', text: '外出随缘捕捉，遇到新精灵再收集，不强求快速满图鉴', weights: [-1, 3, -1, 2, -1, -1, 1, 0] },
+      { label: 'D', text: '重点收集拥有完整剧情故事或自己喜欢的精灵，不在意满图鉴', weights: [-1, 0, 0, 0, 0, -1, 4, 1] },
+    ]
+  },
+  {
+    scene: '',
+    text: '好友发来消息请求帮忙打困难花种，你会？',
+    options: [
+      { label: 'A', text: '查看自身日程，时间合适再帮忙', weights: [0, -1, 3, -1, 1, 1, 0, 2] },
+      { label: 'B', text: '提前了解花种机制，掏出克制的精灵并配好技能', weights: [2, 0, -1, 0, 3, 3, -1, 1] },
+      { label: 'C', text: '立刻放下手上事务前往支援，享受并肩战斗的临场乐趣', weights: [-1, 1, -1, 3, -1, 0, 0, 5] },
+      { label: 'D', text: '直接整理攻略发给好友，鼓励对方依靠自己尝试通关（我会在心理给你加油的喵）', weights: [1, 0, 1, 0, 2, 2, 0, 4] },
+    ]
+  },
+  {
+    scene: '',
+    text: '赛季星光对决排行榜即将结算，你的态度是？',
+    options: [
+      { label: 'A', text: '打比赛只是为了一些资源，不在意段位', weights: [0, -1, 3, -1, 0, 2, -1, 0] },
+      { label: 'B', text: '分析高分段主流阵容，针对性调整队伍寻找上分突破口', weights: [3, 0, -1, 0, 2, 5, -2, -1] },
+      { label: 'C', text: '临近结算积极参战，享受高强度对战带来的刺激感', weights: [-1, 2, -1, 4, -1, 1, 0, -1] },
+      { label: 'D', text: '段位高低无所谓，只是喜欢PVP的玩法', weights: [-1, 0, 0, 2, -1, 0, 3, 2] },
+    ]
+  },
+  {
+    scene: '',
+    text: '官方开放一片从未踏足的新大陆地图，你第一时间？',
+    options: [
+      { label: 'A', text: '等待大佬发布完整攻略，跟着成熟路线逐一探索内容', weights: [0, -1, 4, -1, 0, -1, 0, 0] },
+      { label: 'B', text: '规划探索路线，标记资源点位、隐藏彩蛋位置，做发攻略的人', weights: [5, 0, -1, 0, 1, 3, -1, -1] },
+      { label: 'C', text: '不查阅任何攻略直接进入，随心所欲到处乱跑发掘惊喜', weights: [-1, 4, -1, 3, -1, 0, -1, 0] },
+      { label: 'D', text: '邀约好友结伴探索，互相分享发现，一同游览全新区域', weights: [-1, 0, 0, 1, -1, 0, 1, 4] },
+    ]
+  },
+  {
+    scene: '',
+    text: '假如你是一只野外野生精灵，你认为自己会拥有怎样的性格？',
+    options: [
+      { label: 'A', text: '见到洛克就主动开战！好战型比格！', weights: [-1, 0, -1, 5, 0, 2, -1, 0] },
+      { label: 'B', text: '哇，这里出现一位洛克！头上冒爱心，好奇地注视对方', weights: [0, 1, 0, 2, 0, 0, 1, 4] },
+      { label: 'C', text: '快跑啊！哦买噶，你吓到我啦！', weights: [1, 1, 1, 3, -1, 0, 3, -1] },
+      { label: 'D', text: '朝着洛克吐泡泡、发射电波骚扰，干扰对方跑图', weights: [-1, 3, 0, 4, -1, 0, 2, 1] },
+    ]
+  },
+  {
+    scene: '',
+    text: '倘若你成为洛克王国项目策划，优先提议重点开发哪一类全新内容？',
+    options: [
+      { label: 'A', text: '拓展对战战斗玩法（新增试炼关卡、BOSS 挑战、天梯衍生对战机制）', weights: [0, -1, 2, 2, 0, 2, 0, 0] },
+      { label: 'B', text: '丰富家园体系内容（农场新作物、小屋家具、家园休闲小游戏）', weights: [1, 0, 2, 1, 0, 2, 0, -1] },
+      { label: 'C', text: '升级玩家联机体验（组队秘境探险、多人竞技、家园派对互动）', weights: [-1, 3, -1, 2, 0, 1, 0, 2] },
+      { label: 'D', text: '扩充单人冒险内容（开放新大陆、野外随机奇遇、长线支线秘境剧情）', weights: [3, 2, 0, 0, 0, 0, 2, 0] },
+    ]
+  },
+  {
+    scene: '',
+    text: '你打算举办一场小型洛克家园聚会！你会？',
+    options: [
+      { label: 'A', text: '参考过往成熟经验，完整规划聚会流程，设计多样活动适配不同玩家', weights: [2, -1, 3, -1, 0, 3, 0, 1] },
+      { label: 'B', text: '不设置严格流程，现场即兴安排活动，随机发挥更加自在', weights: [-1, 5, -1, 2, -1, 0, 0, 0] },
+      { label: 'C', text: '聚会那种事情不要啊…… 我很社恐，不想组织也不想参加', weights: [1, 0, 0, 0, 1, 0, 3, -2] },
+      { label: 'D', text: '重点营造轻松温馨氛围，用心照顾每位到场好友的情绪感受', weights: [-1, 0, 0, 0, -1, 0, 1, 3] },
+    ]
+  },
+  {
+    scene: '',
+    text: '挑选初始御三家开启冒险时，你的心路历程是？',
+    options: [
+      { label: 'A', text: '很纠结啊，其实更喜欢 XX，但是 YY 推图好像更强一点，最终还是选择 YY。', weights: [1, -1, 3, 0, 1, 3, -1, 0] },
+      { label: 'B', text: '只选我喜欢的！不纠结强度，遵从内心喜好。', weights: [-1, 0, 0, 0, 0, -1, 4, 0] },
+      { label: 'C', text: '回忆当年页游开局选择，沿袭旧时的决定，就是它了！', weights: [0, -1, 5, 0, 0, 0, 2, 0] },
+      { label: 'D', text: '御三家无所谓，反正我有迪莫，直接跳过思考。', weights: [-1, 3, -1, 1, -1, 0, 2, 0] },
+    ]
+  },
+  {
+    scene: '',
+    text: '你最希望加入哪一所学院？',
+    options: [
+      { label: 'A', text: '精灵学院', weights: [0, -1, 2, 1, 0, 0, 1, 2] },
+      { label: 'B', text: '炼金学院', weights: [3, 1, 0, 0, 2, 2, 0, 0] },
+      { label: 'C', text: '战斗学院', weights: [-1, 2, -1, 3, 0, 2, 0, 0] },
+      { label: 'D', text: '仪典学院', weights: [-1, 0, 1, 0, -1, 0, 2, 3] },
+    ]
+  },
+];
+
+// 隐藏题（Fe/Ne 高且特长模糊时触发）
+const HIDDEN_QUESTION = {
+  text: '在洛克王国里，你更享受哪种社交方式？',
+  options: [
+    { text: '和朋友们一起骑乘精灵到处逛，享受同游的快乐', talent: '同乘', weights: [0, 0, 0, 0, 0, 0, 0, 2] },
+    { text: '平时混刷异色的时候拉上朋友，让ta编队自己需要升级的精灵队伍', talent: '热心教', weights: [0, 0, 0, 0, 0, 1, 0, 2] },
+    { text: '跑图的时候交朋友上号牵手共享材料', talent: '爱分享', weights: [0, 0, 2, 0, 0, 0, 0, 2] },
+  ]
+};
+
+// 性格数据表
+const PERSONALITY_TABLE = {
+  魔攻: [
+    { name: '冷静', debuff: '速度', desc: '你思维缜密、冷静沉着，擅长以魔法输出掌控战局，但偶尔会因为过于谨慎而错失先机。' },
+    { name: '理性', debuff: 'HP', desc: '你逻辑清晰、善于分析，魔法攻击是你的强项，但有时过于理性而忽略自身状态。' },
+    { name: '专注', debuff: '物防', desc: '你专注力强、目标明确，魔法伤害稳定输出，但物理防御方面略显薄弱。' },
+    { name: '偏执', debuff: '魔防', desc: '你对魔法研究执着深入，输出惊人，但在魔防上容易露出破绽。' },
+    { name: '聪明', debuff: '物攻', desc: '你头脑灵活、策略多变，魔法是你的王牌，近身物攻则非你所长。' },
+  ],
+  魔防: [
+    { name: '慎重', debuff: '速度', desc: '你行事谨慎、防御稳健，魔防出众，但速度上稍显迟缓。' },
+    { name: '温顺', debuff: '物防', desc: '你温和友善、魔防扎实，是团队中的守护者，物防方面需多加留意。' },
+    { name: '警惕', debuff: '物攻', desc: '你警觉性高、魔防优秀，但物理攻击方面较为保守。' },
+    { name: '害羞', debuff: '魔攻', desc: '你内敛含蓄、魔防可靠，不太擅长主动发起魔法攻势。' },
+    { name: '焦虑', debuff: 'HP', desc: '你敏感细腻、魔防出色，但容易因担忧而影响生命值表现。' },
+  ],
+  物攻: [
+    { name: '大胆', debuff: '物防', desc: '你勇敢无畏、物攻凌厉，敢于正面冲锋，但防御上需要伙伴掩护。' },
+    { name: '调皮', debuff: '魔防', desc: '你活泼好动、物攻强劲，喜欢出奇制胜，魔防方面略欠火候。' },
+    { name: '勇敢', debuff: '速度', desc: '你正义果敢、物攻突出，是可靠的战斗先锋，速度不是最快但意志最坚。' },
+    { name: '固执', debuff: '魔攻', desc: '你意志坚定、物攻稳定，认定的事绝不回头，魔法方面则不太擅长。' },
+    { name: '逞强', debuff: 'HP', desc: '你好强不服输、物攻凶猛，但有时会透支体力硬撑。' },
+  ],
+  速度: [
+    { name: '热情', debuff: 'HP', desc: '你热情似火、速度飞快，总是第一个冲在前方，但持久力稍弱。' },
+    { name: '开朗', debuff: '魔攻', desc: '你阳光开朗、行动敏捷，是团队的活力源泉，魔法攻击非你所长。' },
+    { name: '急躁', debuff: '物防', desc: '你急性子、速度极快，讲究速战速决，物防上需要加强。' },
+    { name: '胆小', debuff: '物攻', desc: '你机敏灵活、速度出众，擅长闪避和先手，但物攻较为温和。' },
+    { name: '莽撞', debuff: '魔防', desc: '你冲动直率、速度一流，喜欢快攻快打，魔防方面需多加修炼。' },
+  ],
+  生命: [
+    { name: '忧郁', debuff: '物防', desc: '你内心丰富、生命值充沛，能扛能打，但物防上偶尔显得脆弱。' },
+    { name: '粗心', debuff: '魔防', desc: '你大大咧咧、血量厚实，是可靠的肉盾，魔防方面则有些大意。' },
+    { name: '踏实', debuff: '速度', desc: '你踏实稳重、生命顽强，是团队坚实的后盾，速度上则不急不躁。' },
+    { name: '平和', debuff: '魔攻', desc: '你心态平和、HP优秀，擅长持久战，魔法攻击则较为温和。' },
+    { name: '沉默', debuff: '物攻', desc: '你沉默寡言、生命坚韧，默默守护伙伴，物攻方面不太张扬。' },
+  ],
+  物防: [
+    { name: '悠闲', debuff: '速度', desc: '你从容不迫、物防卓越，喜欢慢节奏享受游戏，速度并非你的首要追求。' },
+    { name: '懒散', debuff: '魔防', desc: '你慵懒随性、物防出色，不爱折腾但防御可靠，魔防需伙伴补位。' },
+    { name: '天真', debuff: '魔攻', desc: '你天真烂漫、物防扎实，用纯真守护世界，魔法方面还在成长。' },
+    { name: '稳重', debuff: '物攻', desc: '你成熟稳重、物防坚固，是团队最可靠的盾牌，物攻则较为内敛。' },
+    { name: '坦率', debuff: 'HP', desc: '你直来直去、物防优秀，有话直说，生命值上偶尔不够精打细算。' },
+  ],
+};
+
+// 30种性格人设文案（洛克王国风格）
+const CHAR_DESCS = {
+  冷静: '你像一位坐镇魔法塔的小法师，面对传说副本也能面不改色。你会在战斗开始前默默推演三回合后的局面，魔法攻击精准又致命——只是偶尔会因为想太多，让对手抢先出手。在六维属性里，速度往往是你相对偏弱的一环，遇到先手压制时需要靠预判来弥补。',
+  理性: '你把洛克的每一场对战都当作一道可解的题。梯度榜、伤害公式、技能CD……这些数据在你脑中自动运转。你的魔攻输出稳定而高效，但有时太专注计算，忘了给自己留一点喘息的血量。生命值是你需要留意的弱点属性，持久战里别把自己算进险境。',
+  专注: '一旦锁定目标，你的魔法就会像追踪箭一样持续命中。你在钻研单一打法上有着惊人的毅力，是同队精灵最信赖的法术核心——只是近身战来临时，记得别忘记拉开距离。物防通常不算你的强项，面对高物攻对手时，站位和队友掩护很重要。',
+  偏执: '你对魔法的执念近乎可爱：同一个技能练到满级、同一套阵容反复打磨。你的魔攻爆发力让对手胆寒，但偶尔会因为太过投入而忽略魔防的空档。魔防是你较容易暴露的弱点，遇到法术型敌人时要格外小心。',
+  聪明: '你是洛克学院里的「鬼点子王」，总能用意想不到的魔法组合破局。你的策略多变、魔攻灵活，但近身肉搏？那可不是你的舞台——把物攻交给前排伙伴吧。物攻偏低是你常见的短板，别和对面硬碰硬。',
+  慎重: '你像一只警觉的眠眠鹅，每一步都踩得稳稳当当。噩梦污染领域？你会先观察再行动。你的魔防像一层看不见的护盾，只是启动时需要多一点时间。速度是你的弱点属性，出手偏慢时，更要靠布局而不是抢节奏。',
+  温顺: '你温柔得像春风拂过精灵园，队友都愿意把后背交给你。你的魔防坚实可靠，是编队里最让人安心的存在——遇到物理突袭时，记得喊伙伴来帮忙哦。物防相对偏弱，面对物攻型精灵时需要多一层防护。',
+  警惕: '你的直觉像雷达一样灵敏，对手的诡计很难骗过你。魔防是你的天然屏障，你更擅长防守反击——正面硬刚物攻？那不如用智慧绕过去。物攻不是你的长项，以守代攻往往更划算。',
+  害羞: '你不爱张扬，但在关键时刻总能用魔防挡住致命一击。你像躲在花丛里的小精灵，安静却可靠。只是主动发起魔法攻势这件事，还需要一点勇气。魔攻通常偏弱，更适合做稳固的后排支援。',
+  焦虑: '你心思细腻，对队友和精灵的状态格外敏感，魔防也因此格外出色。你总担心「万一输了怎么办」——其实你的血量比你以为的更能扛。不过生命值仍是你的弱点属性，过度紧张时更容易把自己逼进低血线。',
+  大胆: '你是那种敢用低等级精灵挑战传说BOSS的小洛克！物攻凌厉、出手果断，冲锋时从不犹豫——只是偶尔冲太快，忘了自己的物防其实没那么厚。物防偏低是你的老问题，冲阵之后记得留退路。',
+  调皮: '你古灵精怪，战斗对你来说就是一场大型整活现场。物攻出其不意，打法花样百出——对手永远猜不到你的下一招，魔防被偷袭时可别耍宝哦。魔防是你的弱点属性，整活之余也要防一手暗算。',
+  勇敢: '你是精灵们心中的正义使者，面对强敌从不退缩。你的物攻像破晓的第一道光，坚定而有力——速度不是最快，但每一步都踏在正确的方向上。速度相对偏弱，正面刚赢之后，别给对手反手超车的机会。',
+  固执: '认定的事十头魔力猫都拉不回！你的物攻稳定如山，打法一旦成型就很难被撼动。魔法？那是别人的专长，你只管用拳头说话。魔攻是你的明显短板，别在法术对轰里硬撑。',
+  逞强: '你骨子里好强，哪怕血量见底也要打完最后一击。物攻凶猛是你的标签——只是偶尔，学会适时撤退也是一种勇敢。生命值是弱点属性，硬撑到最后一滴血虽帅，却也很险。',
+  热情: '你像一颗小太阳，走到哪里都带着笑声和活力。速度是你的天赋，总是第一个冲到新地图打卡——持久力？那交给后排的伙伴就好啦。生命值往往偏低，冲在最前时要记得别把自己燃尽。',
+  开朗: '你是精灵园里的「气氛担当」，速度飞快、行动敏捷，组队冒险时永远冲在最前面。复杂的魔法演算交给你？不如去跑图更开心！魔攻通常是弱项，复杂法术战还是交给队友更省心。',
+  急躁: '慢不了一点！你的速度在同龄小洛克中遥遥领先，讲究速战速决、快刀斩乱麻——遇到需要磨的持久战，记得深呼吸等一等。物防是你的弱点属性，打太快时也别忘了把防守补上。',
+  胆小: '你机敏得像风中的蒲公英，速度是你的生存之道。擅长闪避和先手，用灵活代替硬碰——物攻温和没关系，跑得快就是硬道理。物攻偏低是常态，靠速度和节奏取胜就好。',
+  莽撞: '想到就做，做了再说！你的速度一流，打法直来直去——魔防修炼？那是以后的事，现在先冲了再说！魔防是明显的弱点，遇到法术偷袭时特别容易吃亏。',
+  忧郁: '你内心有一片安静的湖泊，情感丰富而深沉。生命值是你的底气，能扛也能打——只是物防偶尔像薄雾一样，需要伙伴帮你加固。物防相对偏弱，重击来临时别独自硬扛。',
+  粗心: '你大大咧咧、血量厚实，是编队里最好用的「肉盾担当」。精灵们喜欢你的豪爽——魔防方面偶尔大意，记得带个魔防型伙伴互补。魔防是你的弱点属性，大意时最容易在这里翻车。',
+  踏实: '你像家园里那棵最稳的老树，生命顽强、步调从容。你是团队坚实的后盾，不急不躁地守护每一只精灵——速度？慢慢来，总会到的。速度是弱项，别在抢节奏的比赛里为难自己。',
+  平和: '你心态平和，面对赛季排行的风云变幻也能淡然处之。HP是你的优势，持久战越打越稳——华丽的魔法攻击？不如安静陪伴更让你满足。魔攻通常不高，安稳打法比爆发更适合你。',
+  沉默: '话不多，但行动比语言更有力。你的生命像深根一样坚韧，默默守护身边的每一只精灵——物攻不是强项，守护才是你的语言。物攻偏低，用续航和站位代替正面输出。',
+  悠闲: '你是洛克王国里的「慢生活代言人」，物防卓越、节奏从容。在家园泡杯茶、给精灵梳毛，比冲榜快乐多了——速度？不着急，风景在路上。速度是弱点属性，不适合拼抢手的场合。',
+  懒散: '能躺着绝不坐着，但你的物防意外地靠谱。你不爱折腾，可一旦认真起来，防御力连噩梦精灵都啃不动——魔防就拜托队友啦。魔防相对偏弱，偷懒时也别忘了补这一课。',
+  天真: '你用纯真的心看待整个洛克王国，物防扎实得像一堵温暖的墙。魔法还在成长中，但你的笑容比任何法术都有治愈力。魔攻是弱项，把复杂战局交给更老练的队友吧。',
+  稳重: '你是团队里最可靠的盾牌，物防坚固、处事成熟。伙伴们说：「有你在，就安心了。」物攻不是你所长，但守护本身就是最强的攻击。物攻偏低，专注防守反击才是你的主场。',
+  坦率: '有话直说、有事直做，你的物防优秀而透明。小洛克们都知道你的脾气——生命值上偶尔不够精打细算，但真诚是你最大的魅力。生命值是弱点属性，直来直去时也记得算一算血线。',
+  平衡: '你是洛克王国里少见的「六边形小洛克」——对战、收集、家园、社交样样都行，不偏科也不冒进。精灵们觉得你可靠又好相处，走到哪里都能迅速融入。你没有特别刺眼的短板，但若要说弱点，往往是当局里最不常练的那一项属性会略拖后腿。',
+};
+
+// 10种特长文案（洛克王国风格）
+const TALENT_DESCS = {
+  无畏: '你的精灵在同类聚集时会触发「亲和」而非「抵触」——就像天生的领袖，越是艰难的环境，越能激发你和精灵之间的羁绊。传说副本的BOSS？它看到的是一位真正的勇者。弱点在于魔防往往不算突出，越是带头冲锋，越要防住对面的法术偷袭。',
+  亲密: '你的精灵特别粘人，摸摸头触发率高到让邻居小洛克嫉妒。亲密度涨得飞快，每一只精灵都愿意向你敞开心扉——你是精灵园里最受欢迎的「人气训练师」。物攻通常不是强项，硬仗里更适合做培育与辅助，而非正面硬刚。',
+  奇袭: '你的投掷几乎必中背袭，连噩梦污染精灵的警惕都骗不过你。你擅长在对手最意想不到的时刻出手——就像暗夜中悄然现身的小刺客。物防偏低是常见短板，一击得手后要及时撤，别被反手留住。',
+  灵巧: '你的采集范围比常人更大，地图上的隐藏资源总逃不过你的眼睛。挖矿时多挖一格、采药时多采一簇——这种「手长」的天赋，让伙伴们都爱和你组队。魔攻通常偏弱，复杂法术战不是这套天赋的主场。',
+  疾行: '骑乘时你的移动速度总是快人一步，遇到精灵偏爱的地形或天气还能获得额外增益。你是洛克王国里的「风之子」，地图再大也拦不住你的脚步。生命值往往是弱点属性，跑得快不等于能久战，长线消耗战要小心。',
+  同乘: '你的精灵长大后会解锁「同乘」能力——朋友们都爱搭你的顺风车。一起骑乘穿越王国、分享沿途风景，这就是你最享受的冒险方式。物攻不算突出，你更擅长结伴与同行，而不是独自输出。',
+  热心教: '战斗胜利或捕捉成功后，你的出战编队会获得显著额外的经验值。你是天生的「导师型小洛克」，带着大家一起变强是你最大的快乐。速度相对偏弱，教别人升级很在行，自己抢节奏却不一定占优。',
+  爱分享: '你在出战编队中时，挖矿和采集有概率触发「大丰收」。你慷慨大方，多余物资总会流向最需要的小伙伴——王国里流传着「跟着TA就有肉吃」的传说。魔防是常见弱项，把好处分出去的同时，也别忘了给自己留一层防护。',
+  慈悲为怀: '对野生精灵造成致命伤害时，你总会留下最后1点生命值——这是极为罕见的「纯净之心」彩蛋特长。你不忍伤害任何生命，连噩梦污染中的精灵也舍不得彻底击败。物攻因此往往偏低，追求速战速决的场合并不占优。',
+  家里蹲: '你的精灵在家园劳作时，打造灵感和家园经验获取略微提升。你享受宅在家园的宁静时光——装修、种菜、和精灵晒太阳，这才是洛克的正确打开方式。速度通常是弱点属性，外出跑图和抢时间的事，就交给爱动的伙伴吧。',
+};
+
+const BALANCED_CHAR = { name: '平衡', desc: CHAR_DESCS['平衡'] };
+
+// ===== 状态 =====
+let currentQ = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let lastResult = null;
+
+// ===== DOM =====
+const pages = {
+  home: document.getElementById('home-page'),
+  quiz: document.getElementById('quiz-page'),
+  loading: document.getElementById('loading-page'),
+};
+const progressText = document.getElementById('progress-text');
+const progressFill = document.getElementById('progress-fill');
+const qText = document.getElementById('q-text');
+const optionsWrap = document.getElementById('options-wrap');
+const resultOverlay = document.getElementById('result-overlay');
+const resultCard = document.getElementById('result-card');
+const toast = document.getElementById('toast');
+
+function showPage(name) {
+  Object.values(pages).forEach(p => p.classList.remove('active'));
+  pages[name].classList.add('active');
+}
+
+function showToast(msg, type = '') {
+  toast.textContent = msg;
+  toast.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+function generateUUID() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+function calcEightScores(extraWeights) {
+  const scores = {};
+  DIMS.forEach(d => scores[d] = 0);
+  answers.forEach((ansIdx, qi) => {
+    if (ansIdx === null) return;
+    const w = QUESTIONS[qi].options[ansIdx].weights;
+    DIMS.forEach((d, i) => scores[d] += w[i]);
+  });
+  if (extraWeights) {
+    DIMS.forEach((d, i) => scores[d] += extraWeights[i] || 0);
+  }
+  return scores;
+}
+
+function calcSixAttrRaw(eight) {
+  return {
+    HP: eight.Fi,
+    物攻: eight.Se + eight.Te,
+    魔攻: eight.Ni + eight.Ti,
+    物防: eight.Si,
+    魔防: eight.Fe,
+    速度: eight.Ne,
+  };
+}
+
+function calcDisplaySixAttr(raw) {
+  const display = {};
+  // 原始分 = 基础分120 + 题目向量累加分
+  ATTR_KEYS.forEach(k => { display[k] = ATTR_BASE + raw[k]; });
+  const vals = ATTR_KEYS.map(k => display[k]);
+  const maxVal = Math.max(...vals);
+  const minVal = Math.min(...vals);
+  const maxKey = ATTR_KEYS[vals.indexOf(maxVal)];
+  const minKey = ATTR_KEYS[vals.indexOf(minVal)];
+  // 最高项 ×1.1，最低项 ×0.9（基于原始分）
+  display[maxKey] = Math.round(maxVal * 1.1);
+  display[minKey] = Math.round(minVal * 0.9);
+  return display;
+}
+
+function getSortedAttrs(six) {
+  return ATTR_KEYS.map(k => ({ key: k, label: ATTR_LABELS[k], val: six[k] }))
+    .sort((a, b) => b.val - a.val);
+}
+
+function getPersonality(six) {
+  const sorted = getSortedAttrs(six);
+  const maxVal = sorted[0].val;
+  const minVal = sorted[sorted.length - 1].val;
+
+  if (maxVal - minVal < 4) {
+    return { main: BALANCED_CHAR, sub: null, mainCat: '平衡', subCat: null };
+  }
+
+  const catMap = { 魔攻: '魔攻', 魔防: '魔防', 物攻: '物攻', 速度: '速度', HP: '生命', 物防: '物防' };
+  const topKey = sorted[0].key;
+  const topCat = catMap[topKey];
+  const secondKey = sorted[1].key;
+  const secondCat = catMap[secondKey];
+
+  function pickInCategory(cat, sixAttr) {
+    const list = PERSONALITY_TABLE[cat];
+    const debuffOrder = list.map(p => p.debuff);
+    const attrVals = debuffOrder.map(d => {
+      const key = d === '生命' ? 'HP' : d;
+      return { debuff: d, val: sixAttr[key] || 0 };
+    });
+    attrVals.sort((a, b) => a.val - b.val);
+    const targetDebuff = attrVals[0].debuff;
+    return list.find(p => p.debuff === targetDebuff) || list[0];
+  }
+
+  const main = pickInCategory(topCat, six);
+  let sub = null;
+  if (maxVal - sorted[1].val < 4 && topCat !== secondCat) {
+    sub = pickInCategory(secondCat, six);
+  }
+
+  return { main, sub, mainCat: topCat, subCat: sub ? secondCat : null };
+}
+
+function calcTalentScores(eight) {
+  return {
+    无畏: eight.Te + eight.Se,
+    亲密: eight.Fi,
+    奇袭: eight.Ni * 2,
+    灵巧: eight.Ne * 0.5 + eight.Se,
+    疾行: eight.Ne,
+    同乘: eight.Fe,
+    热心教: eight.Fe * 0.5 + eight.Te,
+    爱分享: (eight.Fe + eight.Si) * 0.5,
+    慈悲为怀: eight.Fi >= 18 && eight.Fi > Math.max(eight.Ni, eight.Ne, eight.Si, eight.Se, eight.Ti, eight.Te, eight.Fe) + 6 ? eight.Fi * 2 : 0,
+    家里蹲: eight.Si,
+  };
+}
+
+function needsHiddenQuestion(eight) {
+  if (eight.Fe < 10 && eight.Ne < 10) return false;
+  const ts = calcTalentScores(eight);
+  const feTalents = ['同乘', '热心教', '爱分享'];
+  const vals = feTalents.map(t => ts[t]);
+  const maxV = Math.max(...vals);
+  const minV = Math.min(...vals);
+  return maxV - minV < 5 && eight.Fe >= 10;
+}
+
+function pickTalents(eight, hiddenTalent) {
+  let ts = calcTalentScores(eight);
+  if (hiddenTalent) {
+    ts[hiddenTalent] = (ts[hiddenTalent] || 0) + 10;
+  }
+  const sorted = Object.entries(ts).sort((a, b) => b[1] - a[1]);
+  return { main: sorted[0][0], sub: sorted[1][0], scores: ts };
+}
+
+function getColorType(eight) {
+  const vals = DIMS.map(d => eight[d]);
+  const max = Math.max(...vals);
+  const min = Math.min(...vals);
+  const range = max - min;
+  const total = vals.reduce((s, v) => s + v, 0);
+
+  // 稀有炫彩：仅在八维数据极端偏向时出现（互斥，不会与普通「炫彩」共存）
+  if (eight.Fi >= 24 && eight.Fi >= max - 1 && eight.Fi > eight.Fe + 12 && eight.Fi > eight.Ni + 10) {
+    return 'S1';
+  }
+  if (eight.Se + eight.Te >= 28 && eight.Fi <= 0 && (eight.Se + eight.Te) >= (eight.Ni + eight.Ti) + 14) {
+    return 'S2';
+  }
+  if (eight.Ni + eight.Ti >= 26 && eight.Fe <= 2 && (eight.Ni + eight.Ti) >= (eight.Se + eight.Te) + 12) {
+    return '黑白';
+  }
+  if (range >= 26 || total <= -18) {
+    return '污染';
+  }
+
+  // 大概率：普通「炫彩」，依据荣格八维产出主色+辅色
+  return '炫彩';
+}
+
+function normHex(hex) {
+  let h = (hex || '').trim().toUpperCase().replace('#', '');
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  return h;
+}
+
+function hexEqual(a, b) {
+  return normHex(a) === normHex(b);
+}
+
+function hexToRgb(hex) {
+  const h = normHex(hex);
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
+function colorsDistinctEnough(a, b, minDist = 72) {
+  if (hexEqual(a, b)) return false;
+  const [r1, g1, b1] = hexToRgb(a);
+  const [r2, g2, b2] = hexToRgb(b);
+  const dist = Math.hypot(r1 - r2, g1 - g2, b1 - b2);
+  return dist >= minDist;
+}
+
+function pickDistinctSub(baseHex, pool, seed) {
+  let filtered = pool.filter(s => colorsDistinctEnough(baseHex, s.hex));
+  if (!filtered.length) {
+    filtered = ALL_SUB_COLORS.filter(s => colorsDistinctEnough(baseHex, s.hex));
+  }
+  if (!filtered.length) {
+    filtered = BASE_COLORS.filter(c => colorsDistinctEnough(baseHex, c.hex));
+  }
+  if (!filtered.length) {
+    const [r, g, b] = hexToRgb(baseHex);
+    const inv = `#${[255 - r, 255 - g, 255 - b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+    return colorsDistinctEnough(baseHex, inv) ? inv : '#BBC5FA';
+  }
+  return filtered[Math.abs(seed) % filtered.length].hex;
+}
+
+function ensureColorPair(baseHex, subHex, seed) {
+  let base = baseHex;
+  let sub = subHex;
+  if (colorsDistinctEnough(base, sub)) return { base, sub };
+  sub = pickDistinctSub(base, ALL_SUB_COLORS, seed);
+  if (colorsDistinctEnough(base, sub)) return { base, sub };
+  sub = pickDistinctSub(base, BASE_COLORS, seed + 7);
+  if (colorsDistinctEnough(base, sub)) return { base, sub };
+  const altBase = BASE_COLORS.find(c => colorsDistinctEnough(c.hex, sub))?.hex;
+  if (altBase) base = altBase;
+  return { base, sub: pickDistinctSub(base, ALL_SUB_COLORS, seed + 13) };
+}
+
+function pickSubByEight(eight, baseHex, seed) {
+  const sorted = DIMS.slice().sort((a, b) => eight[b] - eight[a]);
+  for (const dim of sorted) {
+    const options = DIM_SUB_COLORS[dim] || [];
+    if (!options.length) continue;
+    const start = Math.abs(seed + dim.charCodeAt(0)) % options.length;
+    for (let i = 0; i < options.length; i++) {
+      const hex = options[(start + i) % options.length];
+      if (colorsDistinctEnough(baseHex, hex)) return hex;
+    }
+  }
+  return pickDistinctSub(baseHex, ALL_SUB_COLORS, seed);
+}
+
+function pickColors(eight, personality, colorType) {
+  const seed = eight.Fi + eight.Ni + eight.Fe + eight.Se;
+
+  if (colorType !== '炫彩' && RARE_COLOR_PALETTE[colorType]) {
+    const p = RARE_COLOR_PALETTE[colorType];
+    return ensureColorPair(p.base, p.sub, seed);
+  }
+
+  const cat = personality.mainCat || '平衡';
+  const baseEntry = BASE_COLORS.find(c => c.cats.includes(cat)) || BASE_COLORS[3];
+  let baseHex = baseEntry.hex;
+
+  const dimScores = [
+    { key: 'Ni', hex: '#3A30CB' }, { key: 'Ne', hex: '#F8C527' },
+    { key: 'Si', hex: '#84CE53' }, { key: 'Se', hex: '#DD536C' },
+    { key: 'Ti', hex: '#3A30CB' }, { key: 'Te', hex: '#DD536C' },
+    { key: 'Fi', hex: '#49D4D8' }, { key: 'Fe', hex: '#B364EA' },
+  ];
+  const topDim = dimScores.slice().sort((a, b) => eight[b.key] - eight[a.key])[0];
+  if (topDim && eight[topDim.key] > 8) baseHex = topDim.hex;
+
+  const subHex = pickSubByEight(eight, baseHex, seed);
+  return ensureColorPair(baseHex, subHex, seed);
+}
+
+function drawRadarChart(displaySix) {
+  const svg = document.getElementById('radar-svg');
+  const legend = document.getElementById('radar-legend');
+  const cx = 160, cy = 130, maxR = 88;
+  const keys = ATTR_KEYS;
+  const labels = keys.map(k => ATTR_LABELS[k]);
+  const vals = keys.map(k => displaySix[k]);
+  const chartMin = Math.min(...vals) - 10;
+  const chartMax = Math.max(...vals) + 10;
+  const span = chartMax - chartMin || 1;
+  const maxVal = Math.max(...vals);
+  const minVal = Math.min(...vals);
+  const maxIdx = vals.indexOf(maxVal);
+  const minIdx = vals.indexOf(minVal);
+  const n = keys.length;
+
+  function pt(i, r) {
+    const deg = i * 60 - 90;
+    const a = deg * Math.PI / 180;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+
+  let gridLines = '';
+  for (let lv = 1; lv <= 4; lv++) {
+    const r = (maxR / 4) * lv;
+    const pts = [];
+    for (let i = 0; i < n; i++) pts.push(pt(i, r).join(','));
+    gridLines += `<polygon points="${pts.join(' ')}" fill="none" stroke="#e2e8f0" stroke-width="1"/>`;
+  }
+
+  let axes = '';
+  for (let i = 0; i < n; i++) {
+    const [x, y] = pt(i, maxR);
+    axes += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+  }
+
+  const dataPoints = [];
+  for (let i = 0; i < n; i++) {
+    const r = ((vals[i] - chartMin) / span) * maxR;
+    dataPoints.push(pt(i, r));
+  }
+  const dataPtsStr = dataPoints.map(p => p.join(',')).join(' ');
+
+  let outline = '';
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    outline += `<line x1="${dataPoints[i][0]}" y1="${dataPoints[i][1]}" x2="${dataPoints[j][0]}" y2="${dataPoints[j][1]}" stroke="#6b8cff" stroke-width="2"/>`;
+  }
+
+  let dots = '';
+  for (let i = 0; i < n; i++) {
+    dots += `<circle cx="${dataPoints[i][0]}" cy="${dataPoints[i][1]}" r="3.5" fill="#6b8cff"/>`;
+  }
+
+  let labelEls = '';
+  for (let i = 0; i < n; i++) {
+    const [x, y] = pt(i, maxR + 22);
+    const anchor = x < cx - 10 ? 'end' : x > cx + 10 ? 'start' : 'middle';
+    const isMax = i === maxIdx;
+    const isMin = i === minIdx;
+    let arrow = '';
+    if (isMax) arrow = ' ↑';
+    if (isMin) arrow = ' ↓';
+    const fill = isMax ? '#38a169' : isMin ? '#e53e3e' : '#718096';
+    labelEls += `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="11" fill="${fill}" font-weight="${isMax || isMin ? '700' : '500'}">${labels[i]}${arrow}</text>`;
+  }
+
+  svg.innerHTML = gridLines + axes +
+    `<polygon points="${dataPtsStr}" fill="rgba(107,140,255,0.2)" stroke="none"/>` +
+    outline + dots + labelEls;
+
+  legend.innerHTML = '';
+  keys.forEach((k, i) => {
+    const item = document.createElement('div');
+    item.className = 'radar-legend-item';
+    let arrow = '';
+    if (i === maxIdx) arrow = '<span class="arrow-up">↑</span>';
+    if (i === minIdx) arrow = '<span class="arrow-down">↓</span>';
+    item.innerHTML = `<span class="lbl">${ATTR_LABELS[k]}${arrow}</span><span class="radar-val">${vals[i]}</span>`;
+    legend.appendChild(item);
+  });
+}
+
+function hashSeed(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+  return Math.abs(h) || 1;
+}
+
+function makeRng(seed) {
+  let s = seed;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function pickParticleType(rng) {
+  const r = rng();
+  if (r < 0.60) return 'sparkle';
+  if (r < 0.90) return 'heart';
+  if (r < 0.99) return 'diamond';
+  return 'hollowStar';
+}
+
+function particleSvgInner(type, size) {
+  const s = size / 24;
+  const flat = 'rgba(255,255,255,0.92)';
+  const stroke = 'rgba(255,255,255,0.95)';
+  if (type === 'sparkle') {
+    return `<g transform="scale(${s})"><path d="M0,-10 L2.5,-2.5 L10,0 L2.5,2.5 L0,10 L-2.5,2.5 L-10,0 L-2.5,-2.5 Z" fill="${flat}"/></g>`;
+  }
+  if (type === 'heart') {
+    return `<g transform="scale(${s})"><path d="M0,6.5 C-7.5,-1.5 -11,-1.5 -11,2.5 C-11,7.5 0,13 0,13 C0,13 11,7.5 11,2.5 C11,-1.5 7.5,-1.5 0,6.5 Z" fill="${flat}"/></g>`;
+  }
+  if (type === 'diamond') {
+    return `<g transform="scale(${s})"><path d="M0,-9 L9,0 L0,9 L-9,0 Z" fill="${flat}"/></g>`;
+  }
+  return `<g transform="scale(${s})"><path d="M0,-8.5 L2.2,-2.5 L8.5,-2.5 L2.8,1.1 L4.8,7.2 L0,3.8 L-4.8,7.2 L-2.8,1.1 L-8.5,-2.5 L-2.2,-2.5 Z" fill="none" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+}
+
+const XUANCAI_PARTICLE_LAYOUT = [
+  { x: 0.13, y: 0.20, size: 12 },
+  { x: 0.87, y: 0.18, size: 12 },
+  { x: 0.50, y: 0.40, size: 28 },
+  { x: 0.17, y: 0.74, size: 17 },
+  { x: 0.73, y: 0.56, size: 17 },
+  { x: 0.86, y: 0.84, size: 8 },
+];
+
+function buildXuanCaiWavePath(W, H) {
+  // 辅色在上、主色在下；一上一下双波峰（左峰主色上顶，右峰辅色下延）
+  const yL = H * 0.50;
+  const yR = H * 0.48;
+  const peakUp = H * 0.32;
+  const peakDown = H * 0.72;
+  const mid = H * 0.50;
+  return `M0,0 H${W} L${W},${yR.toFixed(2)} ` +
+    `C${(W * 0.92).toFixed(2)},${(H * 0.62).toFixed(2)} ${(W * 0.82).toFixed(2)},${peakDown.toFixed(2)} ${(W * 0.72).toFixed(2)},${peakDown.toFixed(2)} ` +
+    `C${(W * 0.62).toFixed(2)},${peakDown.toFixed(2)} ${(W * 0.56).toFixed(2)},${mid.toFixed(2)} ${(W * 0.50).toFixed(2)},${mid.toFixed(2)} ` +
+    `C${(W * 0.44).toFixed(2)},${mid.toFixed(2)} ${(W * 0.38).toFixed(2)},${peakUp.toFixed(2)} ${(W * 0.28).toFixed(2)},${peakUp.toFixed(2)} ` +
+    `C${(W * 0.18).toFixed(2)},${peakUp.toFixed(2)} ${(W * 0.08).toFixed(2)},${(H * 0.58).toFixed(2)} 0,${yL.toFixed(2)} Z`;
+}
+
+function buildXuanCaiParticles(W, H, seed) {
+  const rng = makeRng(seed);
+  const type = pickParticleType(rng);
+  return XUANCAI_PARTICLE_LAYOUT.map((slot, i) => {
+    const x = W * slot.x;
+    const y = H * slot.y;
+    const rot = (hashSeed(String(seed) + i) % 24) - 12;
+    return `<g transform="translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${rot})">${particleSvgInner(type, slot.size)}</g>`;
+  }).join('');
+}
+
+function renderXuanCaiPreview(baseColor, subColor, seedStr) {
+  const el = document.getElementById('xuan-cai-preview');
+  el.style.background = baseColor;
+  const W = 100, H = 40, R = 4.5;
+  const seed = hashSeed(seedStr || baseColor + subColor);
+  const clipId = 'xc-clip-' + seed;
+  const wavePath = buildXuanCaiWavePath(W, H);
+  const particles = buildXuanCaiParticles(W, H, seed);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs><clipPath id="${clipId}"><rect x="0" y="0" width="${W}" height="${H}" rx="${R}" ry="${R}"/></clipPath></defs>
+    <g clip-path="url(#${clipId})">
+      <rect x="0" y="0" width="${W}" height="${H}" fill="${baseColor}"/>
+      <path d="${wavePath}" fill="${subColor}"/>
+      <g class="xuan-particles">${particles}</g>
+    </g>
+  </svg>`;
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  progressText.textContent = `第 ${currentQ + 1} / ${QUESTIONS.length} 题`;
+  progressFill.style.width = `${((currentQ + 1) / QUESTIONS.length) * 100}%`;
+  qText.textContent = q.text;
+  optionsWrap.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[currentQ] === i ? ' selected' : '');
+    btn.textContent = opt.text;
+    btn.addEventListener('click', () => {
+      answers[currentQ] = i;
+      renderQuestion();
+    });
+    optionsWrap.appendChild(btn);
+  });
+  document.getElementById('btn-prev').style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+  document.getElementById('btn-next').textContent = currentQ === QUESTIONS.length - 1 ? '提交' : '下一题';
+}
+
+function showHiddenQuestion() {
+  return new Promise(resolve => {
+    const modal = document.getElementById('hidden-modal');
+    document.getElementById('hidden-q-text').textContent = HIDDEN_QUESTION.text;
+    const wrap = document.getElementById('hidden-options');
+    wrap.innerHTML = '';
+    HIDDEN_QUESTION.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => {
+        modal.classList.remove('show');
+        resolve(opt.talent);
+      });
+      wrap.appendChild(btn);
+    });
+    modal.classList.add('show');
+  });
+}
+
+async function processResult() {
+  showPage('loading');
+  const texts = ['正在分析你的洛克人格…', '计算八维属性中…', '匹配性格与特长…', '生成专属炫彩配色…'];
+  for (let i = 0; i < texts.length; i++) {
+    document.getElementById('loading-text').textContent = texts[i];
+    await new Promise(r => setTimeout(r, 600));
+  }
+
+  let eight = calcEightScores();
+  let hiddenTalent = null;
+  if (needsHiddenQuestion(eight)) {
+    showPage('quiz');
+    hiddenTalent = await showHiddenQuestion();
+    showPage('loading');
+    document.getElementById('loading-text').textContent = '重新匹配特长…';
+    await new Promise(r => setTimeout(r, 500));
+    eight = calcEightScores();
+  }
+
+  const rawSix = calcSixAttrRaw(eight);
+  const displaySix = calcDisplaySixAttr(rawSix);
+  const personality = getPersonality(rawSix);
+  const talents = pickTalents(eight, hiddenTalent);
+  const colorType = getColorType(eight);
+  const colors = pickColors(eight, personality, colorType);
+
+  const eightArr = DIMS.map(d => eight[d]);
+  const sixArr = ATTR_KEYS.map(k => displaySix[k]);
+
+  lastResult = {
+    uuid: generateUUID(),
+    timestamp: new Date().toISOString(),
+    eightScores: eightArr,
+    sixAttr: sixArr,
+    mainChar: personality.main.name,
+    subChar: personality.sub ? personality.sub.name : '',
+    mainTalent: talents.main,
+    subTalent: talents.sub,
+    colorType,
+    colorTypeLabel: COLOR_TYPE_LABEL[colorType] || colorType,
+    baseColor: colors.base,
+    subColor: colors.sub,
+    eight, rawSix, displaySix, personality, talents, colors,
+  };
+
+  renderResult(lastResult);
+  saveToLeanCloud(lastResult);
+}
+
+function renderResult(r) {
+  resultCard.className = 'result-card style-' + r.colorType;
+
+  const tagsEl = document.getElementById('result-tags');
+  tagsEl.innerHTML = '';
+  [
+    { key: '性格', val: r.subChar ? `${r.mainChar}｜${r.subChar}` : r.mainChar },
+    { key: '特长', val: r.mainTalent },
+    { key: '炫彩种类', val: r.colorTypeLabel },
+  ].forEach(({ key, val }) => {
+    const span = document.createElement('span');
+    span.className = 'tag';
+    span.innerHTML = `<span class="tag-key">${key}</span><span class="tag-val">${val}</span>`;
+    tagsEl.appendChild(span);
+  });
+
+  drawRadarChart(r.displaySix);
+
+  const charDesc = CHAR_DESCS[r.mainChar] || CHAR_DESCS['平衡'];
+  const talentDesc = TALENT_DESCS[r.mainTalent] || '';
+  document.getElementById('persona-desc').innerHTML =
+    `<div class="persona-block"><div class="persona-label">✦ 性格 · ${r.mainChar}</div>${charDesc}</div>` +
+    `<div class="persona-block"><div class="persona-label">✦ 特长 · ${r.mainTalent}</div>${talentDesc}</div>`;
+
+  renderXuanCaiPreview(r.baseColor, r.subColor, r.uuid);
+
+  resultOverlay.classList.add('show');
+  showPage('quiz');
+}
+
+async function saveToLeanCloud(data) {
+  if (LC_APP_ID === 'YOUR_APP_ID' || LC_API_URL === 'YOUR_LEANCLOUD_API_URL') return;
+  try {
+    const payload = {
+      uuid: data.uuid,
+      timestamp: data.timestamp,
+      eightScores: data.eightScores,
+      sixAttr: data.sixAttr,
+      mainChar: data.mainChar,
+      subChar: data.subChar || '',
+      mainTalent: data.mainTalent,
+      colorType: data.colorType,
+      baseColor: data.baseColor,
+      subColor: data.subColor,
+    };
+    const resp = await fetch(LC_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-LC-Id': LC_APP_ID,
+        'X-LC-Key': LC_APP_KEY,
+      },
+      body: JSON.stringify(payload),
+      mode: 'cors',
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    showToast('结果已成功保存', 'success');
+  } catch (e) {
+    showToast('提交失败，请重试', 'error');
+  }
+}
+
+function resetTest() {
+  currentQ = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  lastResult = null;
+  resultOverlay.classList.remove('show');
+  showPage('home');
+}
+
+function copyResult() {
+  if (!lastResult) return;
+  const text = [
+    '【洛克王国ti 性格测试结果】',
+    `性格：${lastResult.subChar ? lastResult.mainChar + '｜' + lastResult.subChar : lastResult.mainChar}`,
+    `特长：${lastResult.mainTalent}`,
+    `炫彩种类：${lastResult.colorTypeLabel}`,
+    `六维：${ATTR_KEYS.map((k,i) => ATTR_LABELS[k]+lastResult.sixAttr[i]).join(' ')}`,
+  ].join('\n');
+  navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板', 'success'))
+    .catch(() => showToast('复制失败', 'error'));
+}
+
+async function saveImage() {
+  if (!lastResult || typeof html2canvas === 'undefined') {
+    showToast('保存功能加载中，请稍后重试', 'error');
+    return;
+  }
+  try {
+    const canvas = await html2canvas(resultCard, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+    const link = document.createElement('a');
+    link.download = `洛克王国ti-${lastResult.mainChar}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('图片已保存', 'success');
+  } catch (e) {
+    showToast('保存图片失败', 'error');
+  }
+}
+
+// ===== 事件绑定 =====
+document.getElementById('btn-start').addEventListener('click', () => {
+  currentQ = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  renderQuestion();
+  showPage('quiz');
+});
+
+document.getElementById('btn-prev').addEventListener('click', () => {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+});
+
+document.getElementById('btn-next').addEventListener('click', () => {
+  if (answers[currentQ] === null) {
+    showToast('请先选择一个选项');
+    return;
+  }
+  if (currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    processResult();
+  }
+});
+
+document.getElementById('btn-copy').addEventListener('click', copyResult);
+document.getElementById('btn-save-img').addEventListener('click', saveImage);
+document.getElementById('btn-reset').addEventListener('click', resetTest);
+</script>
+</body>
+</html>
